@@ -32,7 +32,9 @@ A fast, private YouTube video downloader built with **Go** and **yt-dlp**. Featu
 
 ## 📋 Requirements
 
-- **Go 1.21+**
+### Local Setup
+- **Go 1.22+**
+- **FFmpeg** — Required for merging video and audio formats.
 - **yt-dlp (latest)** — YouTube frequently breaks older versions. Always install the latest:
 
   ```bash
@@ -41,31 +43,38 @@ A fast, private YouTube video downloader built with **Go** and **yt-dlp**. Featu
 
   # On Debian/Ubuntu with PEP 668
   pip install -U yt-dlp --break-system-packages
-
-  # Or via package manager (may be outdated)
-  sudo apt install yt-dlp
   ```
 
-> [!WARNING]
-> yt-dlp **must be kept up to date**. If you see "Failed to fetch video info" errors, run `pip install -U yt-dlp --break-system-packages` to update.
+### Docker Setup (Recommended)
+- **Docker** and **Docker Compose**
+- *No need to install Go, FFmpeg, or yt-dlp manually!*
 
 ---
 
 ## 🚀 Getting Started
 
-```bash
-# Enter the project directory
-cd yt-downloader
+### Option 1: Docker (Fastest)
+The easiest way to run the application with all dependencies pre-configured.
 
+```bash
+# Start the container
+docker compose up -d
+
+# Open in browser
+# Note: Docker defaults to port 8081 to avoid local conflicts
+xdg-open http://localhost:8081
+```
+
+### Option 2: Local Setup
+```bash
 # Start the server
 go run main.go
 
 # Open in browser
-xdg-open http://localhost:8080   # Linux
-open http://localhost:8080        # macOS
+xdg-open http://localhost:8080
 ```
 
-Downloaded files are saved to `./downloads/` relative to where the server is run.
+Downloaded files are saved to the `./downloads/` directory.
 
 ---
 
@@ -115,9 +124,10 @@ yt-downloader/
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| "Failed to fetch video info" | yt-dlp is outdated | `pip install -U yt-dlp --break-system-packages` |
-| Port 8080 already in use | Previous server still running | `kill $(lsof -ti:8080)` then restart |
-| yt-dlp not found | Not in PATH | Install via pip or apt |
+| "Failed to fetch video info" | yt-dlp is outdated | `pip install -U yt-dlp` (Local) or `docker compose build --no-cache` (Docker) |
+| Port already in use | Previous server still running | `kill $(lsof -ti:8080)` or check Docker containers |
+| Docker build fails | Missing context | Run `docker compose build` from project root |
+| Permission denied | Downloads volume issue | Ensure `downloads/` directory is writable |
 
 ---
 
