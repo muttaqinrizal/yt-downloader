@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Downloader — Fast & Free YouTube Downloader</title>
+  <meta name="description" content="Download YouTube videos in any quality — 1080p, 720p, 480p, 360p, or extract audio as MP3. Fast, free, and private." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="app">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="logo-text">YT<span class="logo-accent">Load</span></span>
+      </div>
+      <div class="header-badge">Free &amp; Private</div>
+    </header>
+
+    <!-- ── Hero ── -->
+    <section class="hero">
+      <h1 class="hero-title">Download YouTube Videos<br /><span class="gradient-text">Instantly &amp; for Free</span></h1>
+      <p class="hero-sub">Paste any YouTube URL below. Choose your format and let it rip.</p>
+    </section>
+
+    <!-- ── URL Input Card ── -->
+    <div class="card input-card">
+      <div class="input-group" id="url-input-group">
+        <div class="input-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <input
+          id="url-input"
+          type="url"
+          placeholder="https://www.youtube.com/watch?v=..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="fetch-btn" class="btn btn-ghost" onclick="fetchInfo()">
+          <span class="btn-text">Fetch</span>
+          <span class="btn-loader hidden"></span>
+        </button>
+      </div>
+      <div id="url-error" class="error-msg hidden"></div>
+    </div>
+
+    <!-- ── Video Info Card ── -->
+    <div id="info-card" class="card info-card hidden">
+      <div class="video-info">
+        <div class="video-thumb-wrap">
+          <img id="video-thumb" src="" alt="Video thumbnail" class="video-thumb" />
+          <div class="thumb-overlay">
+            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+          <div id="video-duration" class="duration-badge"></div>
+        </div>
+        <div class="video-meta">
+          <h2 id="video-title" class="video-title"></h2>
+          <div id="video-uploader" class="video-uploader"></div>
+
+          <!-- Format selector -->
+          <div class="format-section">
+            <p class="format-label">Choose format</p>
+            <div class="format-grid" id="format-grid">
+              <button class="format-btn active" data-format="1080p" onclick="selectFormat(this)">
+                <span class="format-badge">HD</span>
+                <span>1080p</span>
+              </button>
+              <button class="format-btn" data-format="720p" onclick="selectFormat(this)">
+                <span class="format-badge">HD</span>
+                <span>720p</span>
+              </button>
+              <button class="format-btn" data-format="480p" onclick="selectFormat(this)">
+                <span class="format-badge">SD</span>
+                <span>480p</span>
+              </button>
+              <button class="format-btn" data-format="360p" onclick="selectFormat(this)">
+                <span class="format-badge">SD</span>
+                <span>360p</span>
+              </button>
+              <button class="format-btn format-mp3" data-format="mp3" onclick="selectFormat(this)">
+                <span class="format-badge">🎵</span>
+                <span>MP3 Audio</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="download-btn" class="btn btn-primary" onclick="startDownload()">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <div id="progress-section" class="progress-section hidden">
+        <div class="progress-header">
+          <span id="progress-status" class="progress-status">Preparing...</span>
+          <span id="progress-pct" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%">
+            <div class="progress-shine"></div>
+          </div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-speed"></span>
+          <span id="progress-eta"></span>
+        </div>
+      </div>
+
+      <!-- Download ready -->
+      <div id="download-ready" class="download-ready hidden">
+        <div class="ready-icon">✅</div>
+        <div class="ready-text">
+          <p class="ready-title">Download Complete!</p>
+          <p id="ready-filename" class="ready-filename"></p>
+        </div>
+        <a id="download-link" class="btn btn-success" href="#">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Save File
+        </a>
+      </div>
+    </div>
+
+    <!-- ── History ── -->
+    <div id="history-section" class="history-section hidden">
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Download History
+      </h2>
+      <div id="history-list" class="history-list"></div>
+    </div>
+
+    <footer class="footer">
+      <p>Made with ❤️ — powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a></p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
