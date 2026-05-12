@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    container_name: yt-downloader
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./downloads:/app/downloads
+    restart: unless-stopped
+    environment:
+      - PORT=8080
